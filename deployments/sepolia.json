@@ -1,0 +1,8 @@
+{
+  "contract": "BlindSnowballDuel",
+  "address": "0x0A92f12538aA4Cf6765C3aEF9E4Fed31d3932eA9",
+  "deployTx": "0xb30ff437d33507ae5dadc0dba638f5093176d41c2904dfc75eb39dc09284b95f",
+  "deployer": "0x270adb2DfB5d47798F31d363Fb5624d1b85253bf",
+  "network": "sepolia",
+  "chainId": 11155111
+}

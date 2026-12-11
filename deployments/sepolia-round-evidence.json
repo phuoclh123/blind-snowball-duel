@@ -1,0 +1,14 @@
+{
+  "contract": "0x0A92f12538aA4Cf6765C3aEF9E4Fed31d3932eA9",
+  "player": "0x270adb2DfB5d47798F31d363Fb5624d1b85253bf",
+  "startTx": "0xc765d74dc7942ed32675624a4262ee7dad4296c4187acabea180340b0f3c6e49",
+  "playRoundTx": "0x904292f89c833ec34a649eb932856f9ecd5489448e652b2428a74a5e9dd22861",
+  "finalizeRoundTx": "0x28f56d3d0f1819f883754976e294d5f4c535202b760866449b873b120ed9f143",
+  "packedOutcome": 1,
+  "round": 1,
+  "playerScore": 0,
+  "aiScore": 1,
+  "network": "sepolia",
+  "chainId": 11155111,
+  "playedAt": "2026-12-11T17:09:49.691Z"
+}

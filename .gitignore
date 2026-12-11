@@ -1,0 +1,12 @@
+node_modules/
+artifacts/
+cache/
+types/
+.env
+.env.*
+!.env.example
+deployments/local.json
+
+# QA screenshots stay local (snapshot push is UTF-8 only)
+docs/screenshots/
+fhevmTemp/

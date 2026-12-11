@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blind Snowball Duel — a game that couldn't exist on a public chain</title>
+<style>
+  :root{--bg:#0b1626;--panel:#12233d;--panel2:#0f1e35;--ink:#eaf2ff;--muted:#9db4d4;--accent:#7fd4ff;--accent2:#ffb3d9;--good:#7dffb2;--bad:#ff8f8f;--line:#24406b}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1b3a63,var(--bg));color:var(--ink);min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:clamp(30px,5vw,52px);margin:6px 0 8px;letter-spacing:-.02em}
+  .tag{color:var(--muted);font-size:17px;max-width:760px;line-height:1.5}
+  .tag b{color:var(--ink)}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .score{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px}
+  .score div{background:#0a1830;border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:130px}
+  .score small{color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+  .score strong{font-size:28px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:20px 0 10px}
+  .lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .lane{border:2px solid var(--line);background:#0a1830;color:var(--ink);border-radius:16px;padding:20px 6px;font-size:30px;cursor:pointer;transition:.15s}
+  .lane small{display:block;font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.08em}
+  .lane:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .lane.sel-dodge{border-color:var(--good);background:#0d2b22}
+  .lane.sel-throw{border-color:var(--accent2);background:#2b1226}
+  button.action{background:var(--accent);color:#04263b;border:0;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
+  button.action:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 18px;font-size:15px;cursor:pointer}
+  button.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  #status{margin-top:14px;padding:14px 16px;border-radius:14px;background:#0a1830;border:1px solid var(--line);line-height:1.55;min-height:52px}
+  #status .hit{color:var(--good);font-weight:700} #status .hurt{color:var(--bad);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+  td,th{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+  code{color:var(--accent);word-break:break-all}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  @media(max-width:560px){.lanes{gap:7px}.lane{font-size:24px;padding:16px 2px}.score div{min-width:104px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="muted small">ZAMA DEVELOPER PROGRAM · SEASON 5 · CONFIDENTIAL GAMING · SEPOLIA</div>
+  <h1>❄️ Blind Snowball Duel</h1>
+  <p class="tag">On a public chain, your rival would <b>see your dodge before throwing</b> — this duel could not exist.
+  Here both sides lock secret moves under <b>Zama FHE</b>: pick a lane to stand in and a lane to throw at.
+  The contract adjudicates on encrypted data and reveals <b>only hit / graze / miss</b>. Lanes are never revealed, even after the match.
+  First to <b>5 points</b> (hit = 2, graze = 1).</p>
+
+  <div class="card">
+    <div class="row" role="group" aria-label="Mode">
+      <button class="ghost" id="modePractice" aria-pressed="true">▶ Practice (instant, simulated)</button>
+      <button class="ghost" id="modeSepolia" aria-pressed="false">⛓ Play on Sepolia (real FHE)</button>
+      <span class="muted small" id="walletInfo"></span>
+    </div>
+
+    <div class="score">
+      <div><small>You</small><strong id="scoreYou">0</strong></div>
+      <div><small>Rival</small><strong id="scoreAi">0</strong></div>
+      <div><small>Round</small><strong id="roundNo">–</strong></div>
+    </div>
+
+    <h2>1 · Stand in a lane (secret)</h2>
+    <div class="lanes" id="dodgeLanes"></div>
+    <h2>2 · Throw at a lane (secret)</h2>
+    <div class="lanes" id="throwLanes"></div>
+
+    <div class="row" style="margin-top:20px">
+      <button class="action" id="throwBtn" disabled>Throw snowball</button>
+      <button class="ghost" id="rematchBtn">↻ New match</button>
+    </div>
+    <div id="status">Pick your secret lanes, then throw. In Practice mode the rival is simulated locally; on Sepolia your lanes are FHE-encrypted in your browser and the rival's lanes are encrypted randomness generated onchain in the same transaction — no house server knows them.</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">What stays encrypted / what is public</h2>
+    <table>
+      <tr><th>Data</th><th>Visibility</th><th>Why</th></tr>
+      <tr><td>Your dodge lane, your throw lane</td><td>🔒 Encrypted (FHE)</td><td>If public, the rival dodges every throw.</td></tr>
+      <tr><td>Rival dodge / throw lanes</td><td>🔒 Encrypted randomness onchain</td><td>Generated inside the contract tx; nobody — including us — knows them.</td></tr>
+      <tr><td>Round outcome (hit/graze/miss per side)</td><td>🌐 Public, KMS-signed</td><td>The only reveal; verified onchain via <code>FHE.checkSignatures</code>.</td></tr>
+      <tr><td>Scores, round, winner</td><td>🌐 Public</td><td>Derived solely from revealed outcomes.</td></tr>
+    </table>
+    <p class="muted small" id="contractInfo">Contract: deployment pending — see repository README for the verified Sepolia address and transaction links.</p>
+  </div>
+</div>
+
+<script type="module">
+const CONTRACT_ADDRESS = window.BSD_CONTRACT_ADDRESS || "0x0A92f12538aA4Cf6765C3aEF9E4Fed31d3932eA9";
+const LANES = ["🌲","⛄","🏔️","🦌"];
+let mode = "practice";
+let dodge = null, thr = null;
+let scoreYou = 0, scoreAi = 0, round = 0, finished = false, busy = false;
+
+const $ = (id) => document.getElementById(id);
+const status = (html) => { $("status").innerHTML = html; };
+
+function laneButtons(el, kind) {
+  LANES.forEach((icon, i) => {
+    const b = document.createElement("button");
+    b.className = "lane"; b.innerHTML = `${icon}<small>Lane ${i + 1}</small>`;
+    b.setAttribute("aria-label", `${kind} lane ${i + 1}`);
+    b.onclick = () => {
+      if (busy || finished) return;
+      if (kind === "dodge") dodge = i; else thr = i;
+      render();
+    };
+    el.appendChild(b);
+  });
+}
+laneButtons($("dodgeLanes"), "dodge");
+laneButtons($("throwLanes"), "throw");
+
+function render() {
+  [...$("dodgeLanes").children].forEach((b, i) => b.classList.toggle("sel-dodge", i === dodge));
+  [...$("throwLanes").children].forEach((b, i) => b.classList.toggle("sel-throw", i === thr));
+  $("scoreYou").textContent = scoreYou;
+  $("scoreAi").textContent = scoreAi;
+  $("roundNo").textContent = round === 0 ? "–" : round;
+  $("throwBtn").disabled = busy || finished || dodge === null || thr === null;
+  $("modePractice").setAttribute("aria-pressed", mode === "practice");
+  $("modeSepolia").setAttribute("aria-pressed", mode === "sepolia");
+}
+
+function outcome(throwLane, targetLane) {
+  if (throwLane === targetLane) return 2;
+  if (Math.abs(throwLane - targetLane) === 1) return 1;
+  return 0;
+}
+const label = (c) => c === 2 ? "HIT (+2)" : c === 1 ? "GRAZE (+1)" : "MISS";
+
+function applyOutcome(playerCode, aiCode, extra = "") {
+  scoreYou += playerCode; scoreAi += aiCode; round += 1;
+  let html = `Round ${round}: you <span class="${playerCode ? "hit" : ""}">${label(playerCode)}</span> · rival <span class="${aiCode ? "hurt" : ""}">${label(aiCode)}</span>. ${extra}`;
+  if ((scoreYou >= 5 || scoreAi >= 5) && scoreYou !== scoreAi) {
+    finished = true;
+    html += scoreYou > scoreAi
+      ? "<br><b>🏆 You win the duel!</b> Your lanes were never revealed. Hit New match for a rematch."
+      : "<br><b>The rival wins this time.</b> Hit New match for a rematch.";
+  } else {
+    html += "<br>Pick new secret lanes for the next round.";
+  }
+  dodge = null; thr = null;
+  status(html); render();
+}
+
+function reset() {
+  scoreYou = 0; scoreAi = 0; round = 0; finished = false; dodge = null; thr = null;
+  status(mode === "practice"
+    ? "New practice match. Pick your secret lanes, then throw."
+    : "New Sepolia match will start onchain with your first throw (startMatch + encrypted round).");
+  render();
+}
+$("rematchBtn").onclick = () => { if (!busy) reset(); };
+$("modePractice").onclick = () => { if (!busy) { mode = "practice"; reset(); } };
+$("modeSepolia").onclick = () => { if (!busy) { mode = "sepolia"; reset(); } };
+
+$("throwBtn").onclick = async () => {
+  if (busy || dodge === null || thr === null) return;
+  busy = true; render();
+  try {
+    if (mode === "practice") {
+      status("❄️ Snowballs in the air… (simulated rival)");
+      await new Promise(r => setTimeout(r, 650));
+      const aiDodge = Math.floor(Math.random() * 4);
+      const aiThrow = Math.floor(Math.random() * 4);
+      applyOutcome(outcome(thr, aiDodge), outcome(aiThrow, dodge),
+        "<span class='muted'>Practice simulation — switch to Sepolia for real FHE.</span>");
+    } else {
+      await playSepoliaRound();
+    }
+  } catch (e) {
+    console.error(e);
+    status("⚠️ " + (e?.shortMessage || e?.message || String(e)) +
+      "<br><span class='muted'>Check: wallet on Sepolia, test ETH for gas, and that the contract address is configured. Your lanes were not revealed.</span>");
+  } finally {
+    busy = false; render();
+  }
+};
+
+let sepoliaCtx = null;
+async function initSepolia() {
+  if (sepoliaCtx) return sepoliaCtx;
+  if (!window.ethereum) throw new Error("No EVM wallet found. Install MetaMask (or use Practice mode).");
+  if (!CONTRACT_ADDRESS) throw new Error("Contract address not configured yet — deployment pending.");
+  status("Loading Zama FHE SDK…");
+  const [{ BrowserProvider, Contract }, relayer] = await Promise.all([
+    import("https://esm.sh/ethers@6.16.0"),
+    import("https://esm.sh/@zama-fhe/relayer-sdk@0.4.1/web"),
+  ]);
+  const provider = new BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  const net = await provider.getNetwork();
+  if (net.chainId !== 11155111n) {
+    await provider.send("wallet_switchEthereumChain", [{ chainId: "0xaa36a7" }]);
+  }
+  const signer = await provider.getSigner();
+  const user = await signer.getAddress();
+  $("walletInfo").textContent = "Wallet: " + user.slice(0, 6) + "…" + user.slice(-4) + " · Sepolia";
+  await relayer.initSDK();
+  const instance = await relayer.createInstance({ ...relayer.SepoliaConfig, network: window.ethereum });
+  const abi = [
+    "function startMatch()",
+    "function playRound(bytes32,bytes32,bytes)",
+    "function finalizeRound(bytes,bytes)",
+    "function getMatch(address) view returns (uint8,uint8,uint8,uint16,bool)",
+    "function pendingOutcomeHandle(address) view returns (bytes32)",
+  ];
+  const contract = new Contract(CONTRACT_ADDRESS, abi, signer);
+  sepoliaCtx = { provider, signer, user, instance, contract };
+  return sepoliaCtx;
+}
+
+async function playSepoliaRound() {
+  const { user, instance, contract } = await initSepolia();
+  let state = await contract.getMatch(user);
+  const phase = Number(state[0]);
+  if (phase === 2) { // AwaitingReveal: resume the committed round, never restart over it
+    scoreYou = Number(state[1]); scoreAi = Number(state[2]); round = Number(state[3]) - 1; finished = false;
+    status("⏳ Resuming your committed round — requesting KMS public decryption of <b>only the outcome code</b>…");
+    const handle = await contract.pendingOutcomeHandle(user);
+    const result = await instance.publicDecrypt([handle]);
+    const packed = Number(Object.values(result.clearValues)[0]);
+    status("Verifying KMS signatures onchain (finalizeRound)… confirm in your wallet.");
+    await (await contract.finalizeRound(result.abiEncodedClearValues, result.decryptionProof)).wait();
+    applyOutcome(Math.floor(packed / 3), packed % 3,
+      "<span class='muted'>Resumed &amp; verified on Sepolia.</span>");
+    return;
+  }
+  if (phase !== 1) { // Idle or Finished: start fresh onchain
+    status("Starting match on Sepolia… confirm in your wallet.");
+    await (await contract.startMatch()).wait();
+    scoreYou = 0; scoreAi = 0; round = 0; finished = false;
+  } else {
+    scoreYou = Number(state[1]); scoreAi = Number(state[2]); round = Number(state[3]); finished = false;
+  }
+  status("🔒 Encrypting your lanes in-browser (FHE)…");
+  const input = instance.createEncryptedInput(CONTRACT_ADDRESS, user);
+  input.add8(dodge); input.add8(thr);
+  const enc = await input.encrypt();
+  status("Submitting encrypted round — rival lanes are generated as encrypted randomness in the same transaction. Confirm in your wallet.");
+  const tx = await contract.playRound(enc.handles[0], enc.handles[1], enc.inputProof);
+  await tx.wait();
+  const handle = await contract.pendingOutcomeHandle(user);
+  status("⏳ Round committed. Requesting KMS public decryption of <b>only the outcome code</b>…");
+  const result = await instance.publicDecrypt([handle]);
+  const packed = Number(Object.values(result.clearValues)[0]);
+  status("Verifying KMS signatures onchain (finalizeRound)… confirm in your wallet.");
+  await (await contract.finalizeRound(result.abiEncodedClearValues, result.decryptionProof)).wait();
+  applyOutcome(Math.floor(packed / 3), packed % 3,
+    `<span class='muted'>Verified on Sepolia · tx <code>${tx.hash.slice(0, 14)}…</code></span>`);
+}
+
+if (CONTRACT_ADDRESS) {
+  $("contractInfo").innerHTML =
+    `Contract (Sepolia): <a href="https://sepolia.etherscan.io/address/${CONTRACT_ADDRESS}" target="_blank" rel="noreferrer"><code>${CONTRACT_ADDRESS}</code></a>`;
+}
+render();
+</script>
+</body>
+</html>
