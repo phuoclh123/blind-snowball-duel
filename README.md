@@ -74,7 +74,11 @@ npm run deploy:sepolia
 
 Frontend is a single static file: `frontend/index.html` (Practice simulation +
 real Sepolia mode via MetaMask), preconfigured with the deployed contract
-address below. Replay one full encrypted round from the CLI with
+address below. The arena is fully animated with original inline-SVG fighters:
+idle breathing/blinking, lane hops, aim arc, wind-up throws, two snowballs
+flying simultaneously with shadows and snow trails, hit/graze/miss impacts,
+dizzy stars, and a winner celebration — while the rival stays inside FHE fog
+so no secret lane is ever depicted. `prefers-reduced-motion` is respected. Replay one full encrypted round from the CLI with
 `npm run play:sepolia-round` (test wallet key outside the repo).
 
 ## Stack (pinned, clean-room)

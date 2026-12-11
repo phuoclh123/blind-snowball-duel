@@ -30,8 +30,8 @@
 - [x] Contract deployed on Sepolia; address/tx in README (Etherscan source verification pending — manual steps in README)
 - Contract: 0x0A92f12538aA4Cf6765C3aEF9E4Fed31d3932eA9 · deploy tx 0xb30ff437d33507ae5dadc0dba638f5093176d41c2904dfc75eb39dc09284b95f
 - [x] One full encrypted round on Sepolia evidenced: startMatch 0xc765d74dc7942ed32675624a4262ee7dad4296c4187acabea180340b0f3c6e49 · playRound 0x904292f89c833ec34a649eb932856f9ecd5489448e652b2428a74a5e9dd22861 · finalizeRound 0x28f56d3d0f1819f883754976e294d5f4c535202b760866449b873b120ed9f143 (packed outcome 1, score 0–1)
-- [ ] Public demo URL (static hosting) with contract address configured
-- [ ] Public repo, README, tests passing
+- [x] Public demo URL: https://phuoclh123.github.io/blind-snowball-duel/ (GitHub Pages, contract address configured, animated arena QA headless desktop+mobile: select/mid-flight/HIT/winner/rematch/no-wallet Sepolia, mobile 390px no overflow)
+- [x] Public repo https://github.com/phuoclh123/blind-snowball-duel, README with identity block + deployment evidence, mock tests 5/5 passing
 - [ ] X thread posted by Le (draft above; tag/hashtag per form guidance)
 - [ ] 3-min real-person video recorded by Le, EN subtitles burned in, uploaded
 - [ ] Form fields checked at submission time (repo/demo/video/X/wallet)
