@@ -74,8 +74,10 @@ npm run deploy:sepolia
 
 Frontend is a single static file: `frontend/index.html` (Practice simulation +
 real Sepolia mode via MetaMask), preconfigured with the deployed contract
-address below. The arena is fully animated with original inline-SVG fighters:
-idle breathing/blinking, lane hops, aim arc, wind-up throws, two snowballs
+address below. The arena is fully animated with the team's real Snowball
+Smash character sprites (10 selectable fighters; Snowman by default vs the
+Penguin rival in FHE fog) on the Snowball Smash Christmas-village backdrop:
+idle bobbing, lane hops, aim arc, wind-up throws, two snowballs
 flying simultaneously with shadows and snow trails, hit/graze/miss impacts,
 dizzy stars, and a winner celebration — while the rival stays inside FHE fog
 so no secret lane is ever depicted. `prefers-reduced-motion` is respected. Replay one full encrypted round from the CLI with
@@ -113,8 +115,11 @@ Hardhat 2.28.6, ethers 6.16.0, Solidity 0.8.27.
 
 ## Art direction / asset note
 
-The arena visuals (Snowman vs Penguin, Christmas-village cottages, layered
-pines, glossy arcade UI) are original SVG/CSS redrawn for this project in the
-art language of **Snowball Smash**, the team's own Verse8 Christmas game jam
-project. No image assets were extracted from that project, and no
-MapleStory / Nine Chronicles IP is used.
+The arena visuals are the actual art of **Snowball Smash**, the team's own
+Verse8 Christmas game jam project, reused with the project owner's direction:
+the 10 transparent fighter sprites and the Christmas-village lobby backdrop
+(cottages with lit windows, snow-covered pines with string lights and gifts,
+big snowflakes) were extracted from the team's Snowball Smash v1.2 playtest
+build; the backdrop was cleaned of its lobby UI/characters by inpainting, and
+all assets are embedded as optimized WebP data URIs in the single-file
+frontend (~169 KB of art). No MapleStory / Nine Chronicles IP is used.
