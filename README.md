@@ -110,3 +110,11 @@ Hardhat 2.28.6, ethers 6.16.0, Solidity 0.8.27.
   manual fallback: Etherscan Sepolia → contract → Verify & Publish →
   Solidity 0.8.27, optimizer 200 runs, EVM cancun, standard-JSON input from
   `artifacts/build-info/` after `npm run compile`.
+
+## Art direction / asset note
+
+The arena visuals (Snowman vs Penguin, Christmas-village cottages, layered
+pines, glossy arcade UI) are original SVG/CSS redrawn for this project in the
+art language of **Snowball Smash**, the team's own Verse8 Christmas game jam
+project. No image assets were extracted from that project, and no
+MapleStory / Nine Chronicles IP is used.
