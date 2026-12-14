@@ -9,6 +9,8 @@ Built for the Zama Developer Program — Mainnet Season 5: Confidential Gaming.
 > **Author / submission identity:** Le Phuoc (GitHub `phuoclh123`; also
 > `lehuuphuoc86` on other platforms — same person).
 
+> **Disclaimer:** This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
 On a transparent chain, your rival sees your dodge before throwing, so a
 simultaneous mind game collapses into a first-mover exploit. Blind Snowball
 Duel locks both sides' moves under Zama FHE: each round you secretly choose a
